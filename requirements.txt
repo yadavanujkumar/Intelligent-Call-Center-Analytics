@@ -1,0 +1,5 @@
+streamlit>=1.28.0
+openai-whisper>=20231117
+gTTS>=2.4.0
+vaderSentiment>=3.3.2
+torch>=2.0.0
