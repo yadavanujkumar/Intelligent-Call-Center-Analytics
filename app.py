@@ -10,7 +10,7 @@ This Streamlit application provides call center analytics by:
 
 import os
 import tempfile
-from pathlib import Path
+import uuid
 
 import streamlit as st
 from gtts import gTTS
@@ -173,13 +173,14 @@ def main():
         # Show download button if audio was generated
         if st.session_state.generated_audio_path and os.path.exists(st.session_state.generated_audio_path):
             with open(st.session_state.generated_audio_path, "rb") as audio_file:
-                st.download_button(
-                    label="📥 Download Generated Audio",
-                    data=audio_file,
-                    file_name="dummy_call.mp3",
-                    mime="audio/mpeg"
-                )
-                st.audio(st.session_state.generated_audio_path, format="audio/mp3")
+                audio_data = audio_file.read()
+            st.download_button(
+                label="📥 Download Generated Audio",
+                data=audio_data,
+                file_name="dummy_call.mp3",
+                mime="audio/mpeg"
+            )
+            st.audio(st.session_state.generated_audio_path, format="audio/mp3")
     
     with col2:
         st.subheader("📁 Upload Audio File")
@@ -212,9 +213,10 @@ def main():
             with st.spinner("Transcribing audio..."):
                 # Handle uploaded file vs path
                 if hasattr(audio_to_analyze, 'read'):
-                    # Save uploaded file temporarily
+                    # Save uploaded file temporarily with unique name
                     temp_dir = tempfile.gettempdir()
-                    temp_audio_path = os.path.join(temp_dir, "uploaded_audio.mp3")
+                    unique_id = uuid.uuid4().hex
+                    temp_audio_path = os.path.join(temp_dir, f"uploaded_audio_{unique_id}.mp3")
                     with open(temp_audio_path, "wb") as f:
                         f.write(audio_to_analyze.getbuffer())
                     transcript = transcribe_audio(temp_audio_path, model)
@@ -266,13 +268,10 @@ def main():
                 # Display compound score with color coding
                 if compound_score >= 0.05:
                     sentiment_label = "Positive 😊"
-                    score_color = "green"
                 elif compound_score <= -0.05:
                     sentiment_label = "Negative 😠"
-                    score_color = "red"
                 else:
                     sentiment_label = "Neutral 😐"
-                    score_color = "gray"
                 
                 st.metric(
                     label="Compound Score",
